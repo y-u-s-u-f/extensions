@@ -1,5 +1,5 @@
 import { getPreferenceValues, showToast, Toast, Clipboard } from "@raycast/api";
-import { ImageToTextProcessor } from "./processors/image-to-text-processor";
+import { ImageToTextProcessor, isValidImageUrl } from "./processors/image-to-text-processor";
 import { TextToSpeechProcessor } from "./processors/text-to-speech-processor";
 import { execAsync } from "./utills";
 import fs from "fs/promises";
@@ -37,7 +37,7 @@ export default async function Command() {
 
   const { file, text } = await Clipboard.read();
   let imageUrl: string | undefined = text;
-  if (!/^https?:\/\//.test(text)) {
+  if (!text || !(await isValidImageUrl(text))) {
     imageUrl = file ? await readImageFile(file) : (await readCopiedImage()) || text;
   }
   const maxTokens = 600;

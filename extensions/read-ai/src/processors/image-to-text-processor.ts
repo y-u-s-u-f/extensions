@@ -1,7 +1,7 @@
 import { OpenAI } from "openai";
 import { Toast, getPreferenceValues, showToast } from "@raycast/api";
 
-async function isValidImageUrl(url: string): Promise<boolean> {
+export async function isValidImageUrl(url: string): Promise<boolean> {
   if (/^data:image\/(jpeg|png|webp);base64,/.test(url)) {
     return true;
   }
