@@ -1,17 +1,46 @@
 import { getPreferenceValues, showToast, Toast, Clipboard } from "@raycast/api";
 import { ImageToTextProcessor } from "./processors/image-to-text-processor";
 import { TextToSpeechProcessor } from "./processors/text-to-speech-processor";
+import { execAsync } from "./utills";
+import fs from "fs/promises";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const IMAGE_MIME_TYPES: Record<string, string> = {
+  ".jpeg": "image/jpeg",
+  ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+};
+
+async function readImageFile(file: string) {
+  const filePath = file.startsWith("file://") ? fileURLToPath(file) : file;
+  const mimeType = IMAGE_MIME_TYPES[path.extname(filePath).toLowerCase()];
+  return mimeType ? `data:${mimeType};base64,${await fs.readFile(filePath, "base64")}` : filePath;
+}
+
+// Clipboard.read() has no image data, so screenshots and other copied images are read as PNG with AppleScript
+async function readCopiedImage() {
+  try {
+    const { stdout } = await execAsync("osascript -e 'the clipboard as «class PNGf»'", { maxBuffer: Infinity });
+    const hex = stdout.match(/PNGf([0-9A-F]+)/)?.[1];
+    return hex && `data:image/png;base64,${Buffer.from(hex, "hex").toString("base64")}`;
+  } catch {
+    return undefined; // No image on the clipboard
+  }
+}
 
 export default async function Command() {
   const preferences = getPreferenceValues<Preferences>();
   const processor = new ImageToTextProcessor(preferences.apiKey);
   const textToSpeechProcessor = new TextToSpeechProcessor(preferences);
 
-  const imageUrl = await Clipboard.readText();
-  const maxTokens = 600; // Max tokens for GPT-4 Vision Default is 300
+  const { file, text } = await Clipboard.read();
+  const imageUrl = file ? await readImageFile(file) : (await readCopiedImage()) || text;
+  const maxTokens = 600;
 
   if (!imageUrl) {
-    showToast(Toast.Style.Failure, "No image URL found on clipboard");
+    showToast(Toast.Style.Failure, "No image or image URL found on clipboard");
     return;
   }
 

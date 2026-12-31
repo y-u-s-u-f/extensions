@@ -2,6 +2,10 @@ import { OpenAI } from "openai";
 import { Toast, getPreferenceValues, showToast } from "@raycast/api";
 
 async function isValidImageUrl(url: string): Promise<boolean> {
+  if (/^data:image\/(jpeg|png|webp);base64,/.test(url)) {
+    return true;
+  }
+
   // URL이 http 또는 https로 시작하는지 확인
   if (!url.startsWith("http://") && !url.startsWith("https://")) {
     return false;
@@ -39,15 +43,15 @@ export class ImageToTextProcessor {
     if (!isValid) {
       showToast(
         Toast.Style.Failure,
-        "Invalid image URL or unsupported format. Only JPEG, PNG, and WEBP URLs are supported.",
+        "Invalid image URL or unsupported format. Only JPEG, PNG, and WEBP images are supported.",
       );
-      throw new Error("Invalid image URL or unsupported format. Only JPEG, PNG, and WEBP URLs are supported.");
+      throw new Error("Invalid image URL or unsupported format. Only JPEG, PNG, and WEBP images are supported.");
     }
 
     const preferences = getPreferenceValues<Preferences>();
     try {
       const response = await this.openai.chat.completions.create({
-        model: "gpt-4-vision-preview",
+        model: "gpt-6-luna",
         messages: [
           {
             role: "user",
@@ -57,7 +61,9 @@ export class ImageToTextProcessor {
             ],
           },
         ],
-        ...(maxTokens ? { max_tokens: maxTokens } : {}),
+        // Not in the installed openai types. Reasoning would count towards the token limit.
+        ...{ reasoning_effort: "none" },
+        ...(maxTokens ? { max_completion_tokens: maxTokens } : {}),
       });
       showToast(Toast.Style.Success, "✅ Image description received");
       return response.choices[0].message.content;

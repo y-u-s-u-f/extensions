@@ -1,5 +1,10 @@
 # Read AI Changelog
 
+## [Fix Read Clipboard Image] - {PR_MERGE_DATE}
+
+- "Read Clipboard Image" now works with copied images, screenshots and image files, as well as image URLs.
+- Replaced the retired `gpt-4-vision-preview` model with `gpt-6-luna`.
+
 ## [Added Speed And DirectRead Preferences] - 2024-04-30
 
 - Allows adjustment of voice speed from 0.25 to 4.0.
