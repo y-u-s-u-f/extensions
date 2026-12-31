@@ -20,6 +20,10 @@ export function TranslationsList({ isSearchFromClipboard, isSearchFromSelection 
 
   const [searchText, setSearchText] = useState("");
 
+  // Only the prefilled commands write to the search bar. `throttle` delays `onSearchTextChange`, so writing
+  // the text back could overwrite what was typed since, e.g. a pending `"` that should become an umlaut.
+  const isPrefilled = isSearchFromClipboard || isSearchFromSelection;
+
   // Increments on every new query; replies from a superseded fetch are dropped, so clearing the
   // field (or typing on) while `translate` is still waiting cannot re-fill stale results.
   const fetchSequence = useRef(0);
@@ -86,7 +90,7 @@ export function TranslationsList({ isSearchFromClipboard, isSearchFromSelection 
   return (
     <List
       isLoading={loading}
-      searchText={searchText}
+      searchText={isPrefilled ? searchText : undefined}
       onSearchTextChange={(text) => {
         if (text === "") {
           // Esc cleared the search bar: invalidate the in-flight fetch, then drop the query and

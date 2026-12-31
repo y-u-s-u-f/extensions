@@ -1,5 +1,9 @@
 # dict.cc Changelog
 
+## [v.1.4.2] - {PR_MERGE_DATE}
+
+- Fixed "Translate" deleting a pending accent key while typing fast, so umlauts such as `"a` -> `ä` can be entered.
+
 ## [v.1.4.1] - 2026-10-13
 
 - Fixed "Translate from Clipboard"/"Translate from Selection" prefill that kept re-running on every search edit, resurrecting the copied term after clearing the search bar with Esc.
