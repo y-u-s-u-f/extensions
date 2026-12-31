@@ -16,7 +16,8 @@ const IMAGE_MIME_TYPES: Record<string, string> = {
 async function readImageFile(file: string) {
   const filePath = file.startsWith("file://") ? fileURLToPath(file) : file;
   const mimeType = IMAGE_MIME_TYPES[path.extname(filePath).toLowerCase()];
-  return mimeType ? `data:${mimeType};base64,${await fs.readFile(filePath, "base64")}` : filePath;
+  const data = mimeType && (await fs.readFile(filePath, "base64").catch(() => undefined));
+  return data ? `data:${mimeType};base64,${data}` : filePath;
 }
 
 // Clipboard.read() has no image data, so screenshots and other copied images are read as PNG with AppleScript
@@ -36,9 +37,9 @@ export default async function Command() {
   const textToSpeechProcessor = new TextToSpeechProcessor(preferences);
 
   const { file, text } = await Clipboard.read();
-  let imageUrl: string | undefined = text;
-  if (!text || !(await isValidImageUrl(text))) {
-    imageUrl = file ? await readImageFile(file) : (await readCopiedImage()) || text;
+  let imageUrl = file ? await readImageFile(file) : await readCopiedImage();
+  if (!imageUrl || (text && (await isValidImageUrl(text)))) {
+    imageUrl = text;
   }
   const maxTokens = 600;
 
