@@ -36,7 +36,10 @@ export default async function Command() {
   const textToSpeechProcessor = new TextToSpeechProcessor(preferences);
 
   const { file, text } = await Clipboard.read();
-  const imageUrl = file ? await readImageFile(file) : (await readCopiedImage()) || text;
+  let imageUrl: string | undefined = text;
+  if (!/^https?:\/\//.test(text)) {
+    imageUrl = file ? await readImageFile(file) : (await readCopiedImage()) || text;
+  }
   const maxTokens = 600;
 
   if (!imageUrl) {
